@@ -423,10 +423,10 @@ class SubtitleConverter(QMainWindow):
         ms_total = self.time_to_ms(h, m, s, ms)
         
         # Convert frame rates
-        converted_ms = ms_total * (target_fps / source_fps)
+        converted_ms = round(ms_total * source_fps / target_fps)
         
         # Convert back to time format
-        h, m, s, ms = self.ms_to_time(int(converted_ms))
+        h, m, s, ms = self.ms_to_time(converted_ms)
         return f"{h:02d}:{m:02d}:{s:02d},{ms:03d}"
     
     def convert_subtitle_file(self, input_file, output_file, source_fps, target_fps):
