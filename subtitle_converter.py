@@ -433,19 +433,18 @@ class SubtitleConverter(QMainWindow):
         with open(input_file, 'r', encoding='utf-8') as infile, \
              open(output_file, 'w', encoding='utf-8') as outfile:
             
+            timestamp = r"\d{2}:\d{2}:\d{2}[,.]\d{3}"
+            timing = re.compile(
+                rf"^([ \t]*)({timestamp})([ \t]*-->[ \t]*)({timestamp})(?=[ \t]|$)"
+            )
             for line in infile:
-                # Check if line contains timecodes
-                if '-->' in line:
-                    parts = line.strip().split(' --> ')
-                    if len(parts) == 2:
-                        start, end = parts
-                        new_start = self.convert_time(start, source_fps, target_fps)
-                        new_end = self.convert_time(end, source_fps, target_fps)
-                        outfile.write(f"{new_start} --> {new_end}\n")
-                    else:
-                        outfile.write(line)
-                else:
-                    outfile.write(line)
+                match = timing.match(line)
+                if match:
+                    indent, start, arrow, end = match.groups()
+                    new_start = self.convert_time(start, source_fps, target_fps)
+                    new_end = self.convert_time(end, source_fps, target_fps)
+                    line = f"{indent}{new_start}{arrow}{new_end}{line[match.end():]}"
+                outfile.write(line)
 
 if __name__ == "__main__":
     app = QApplication(sys.argv)
